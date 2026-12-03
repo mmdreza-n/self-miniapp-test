@@ -443,7 +443,7 @@ const APP_CONFIG = Object.freeze({
 });
 const DEMO_ENABLED = APP_CONFIG.environment === 'development' && APP_CONFIG.allowDemo === true;
 const $ = selector => document.querySelector(selector);
-const $ = selector => [...document.querySelectorAll(selector)];
+const $$ = selector => [...document.querySelectorAll(selector)];
 const PREFERENCES_STORAGE_KEY = 'selfminiapp.preferences.v1';
 const DEFAULT_PREFERENCES = Object.freeze({theme:'system', motion:'system'});
 const VALID_THEMES = new Set(['system','light','dark']);

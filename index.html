@@ -98,7 +98,7 @@ h2{font-size:16px;font-weight:600;padding:16px 16px 4px}
 #photoCounter{display:block;font-size:12px;font-weight:600;color:var(--tx2);font-variant-numeric:tabular-nums}
 .photo-dialog-foot p{margin-top:5px;color:var(--mut);font-size:11px;line-height:1.8}
 @keyframes photo-dialog-in{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
-@media(prefers-reduced-motion:reduce){.photo-dialog[open]{animation:none}.profile-photo-trigger,.photo-dialog-close,.photo-nav,.photo-viewer-image{transition:none!important}}
+@media(prefers-reduced-motion:reduce){:root:not([data-motion=full]) .photo-dialog[open]{animation:none}:root:not([data-motion=full]) .profile-photo-trigger,:root:not([data-motion=full]) .photo-dialog-close,:root:not([data-motion=full]) .photo-nav,:root:not([data-motion=full]) .photo-viewer-image{transition:none!important}}\n:root[data-motion=reduce] .photo-dialog[open]{animation:none}:root[data-motion=reduce] .profile-photo-trigger,:root[data-motion=reduce] .photo-dialog-close,:root[data-motion=reduce] .photo-nav,:root[data-motion=reduce] .photo-viewer-image{transition:none!important}
 
 
 :root{--wallet-accent:#315FAD;--wallet-accent-soft:#EAF1FC;--wallet-hero-a:#1D3558;--wallet-hero-b:#315F91;--wallet-hero-c:#3B78A8;--wallet-hero-text:#FFFFFF;--wallet-note:#F1F5FC;--wallet-note-border:#D8E3F4}
@@ -159,6 +159,57 @@ h2{font-size:16px;font-weight:600;padding:16px 16px 4px}
 @media(min-width:380px){.wallet-page{padding-inline:1px}.balance-card{padding:21px 20px 17px}}
 @media(prefers-reduced-motion:reduce){.wallet-back{transition:none!important}}
 
+
+/* Settings: compact, keyboard-operable preference controls. */
+.settings-page{padding-top:4px}
+.settings-section{background:var(--sf);border:1px solid var(--bd);border-radius:20px;margin-bottom:14px;padding:15px 14px}
+.settings-section h2{padding:0;font-size:15px}
+.settings-description{margin-top:5px;color:var(--mut);font-size:11.5px;line-height:1.85}
+.settings-group{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.settings-choice{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;min-width:0;min-height:72px;padding:10px;border:1px solid var(--bd);border-radius:14px;background:var(--bg);text-align:start;transition:border-color 180ms ease,background 180ms ease,transform 120ms ease}
+.settings-choice:active{transform:scale(.985)}
+.settings-choice[aria-pressed=true]{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 10%,var(--sf));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--blue) 20%,transparent)}
+.settings-choice-main{display:flex;align-items:center;justify-content:space-between;gap:5px;width:100%;font-size:12px;font-weight:650;color:var(--tx)}
+.settings-choice-check{width:16px;height:16px;color:var(--blue);opacity:0;transition:opacity 160ms ease}
+.settings-choice[aria-pressed=true] .settings-choice-check{opacity:1}
+.settings-choice small{font-size:10px;line-height:1.55;color:var(--mut)}
+.settings-info-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0}
+.settings-info-row+.settings-info-row{border-top:1px solid var(--bd)}
+.settings-info-row span{font-size:12px;color:var(--tx2)}
+.settings-info-row strong{font-size:12px;font-weight:600;color:var(--tx)}
+.settings-storage-note{display:flex;align-items:flex-start;gap:8px;margin-top:10px;padding:11px 12px;border-radius:13px;background:color-mix(in srgb,var(--bg) 72%,var(--sf));color:var(--mut);font-size:10.5px;line-height:1.8}
+.settings-storage-note .i{width:16px;height:16px;flex:none;margin-top:2px;color:var(--wallet-accent)}
+.settings-reset{width:100%;min-height:46px;padding:10px 14px;border:1px solid var(--bd);border-radius:13px;color:var(--tx2);background:var(--sf);font-size:12px;font-weight:600}
+.settings-feedback{min-height:24px;margin-top:9px;color:var(--mut);font-size:10.5px;line-height:1.7}
+.settings-choice:focus-visible,.settings-reset:focus-visible,.topup-option:focus-visible,.topup-continue:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+
+/* Wallet top-up: selection only; no client-side payment or balance mutation. */
+.wallet-page.wallet-enter{animation:wallet-page-enter 300ms cubic-bezier(.2,.75,.25,1) both}
+@keyframes wallet-page-enter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.topup-intro{padding:0 16px 10px;color:var(--mut);font-size:11.5px;line-height:1.8}
+.topup-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:0 12px 13px}
+.topup-option{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;min-height:68px;padding:11px 12px;border:1px solid var(--bd);border-radius:15px;background:color-mix(in srgb,var(--bg) 72%,var(--sf));text-align:start;transition:transform 150ms ease,border-color 180ms ease,background 180ms ease,box-shadow 180ms ease}
+.topup-option:active{transform:scale(.98)}
+.topup-option[aria-pressed=true]{border-color:var(--wallet-accent);background:var(--wallet-accent-soft);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--wallet-accent) 18%,transparent)}
+.topup-option-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
+.topup-option strong{font-size:15px;font-weight:700;color:var(--tx);font-variant-numeric:tabular-nums;white-space:nowrap}
+.topup-option span{font-size:10px;color:var(--mut)}
+.topup-option-mark{width:18px;height:18px;border:1.5px solid var(--mut);border-radius:50%;display:grid;place-items:center;flex:none}
+.topup-option[aria-pressed=true] .topup-option-mark{border-color:var(--wallet-accent);background:var(--wallet-accent)}
+.topup-option-mark:after{content:"";width:6px;height:6px;border-radius:50%;background:#fff;opacity:0}
+.topup-option[aria-pressed=true] .topup-option-mark:after{opacity:1}
+.topup-selected{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 12px 12px;padding:11px 12px;border:1px solid var(--bd);border-radius:13px;background:var(--bg)}
+.topup-selected span{font-size:11px;color:var(--mut)}
+.topup-selected strong{font-size:14px;font-weight:700;color:var(--tx);font-variant-numeric:tabular-nums}
+.topup-continue{display:block;width:calc(100% - 24px);min-height:48px;margin:0 12px 10px;padding:11px 14px;border-radius:14px;background:var(--wallet-accent);color:#fff;font-size:13px;font-weight:700;transition:opacity 160ms ease,transform 120ms ease}
+.topup-continue:active:not(:disabled){transform:scale(.99)}
+.topup-continue:disabled{opacity:.42;cursor:not-allowed}
+.topup-feedback{min-height:34px;padding:0 14px 14px;color:var(--mut);font-size:10.5px;line-height:1.8}
+@media(max-width:350px){.settings-group{gap:5px}.settings-choice{padding:8px}.settings-choice small{font-size:9px}.topup-grid{gap:7px}.topup-option{padding:9px}}
+@media(prefers-reduced-motion:reduce){:root:not([data-motion=full]) .wallet-page.wallet-enter{animation:none}:root:not([data-motion=full]) .settings-choice,:root:not([data-motion=full]) .settings-choice-check,:root:not([data-motion=full]) .topup-option,:root:not([data-motion=full]) .topup-continue{transition:none}}
+:root[data-motion=reduce] .wallet-page.wallet-enter{animation:none}
+:root[data-motion=reduce] .settings-choice,:root[data-motion=reduce] .settings-choice-check,:root[data-motion=reduce] .topup-option,:root[data-motion=reduce] .topup-continue{transition:none}
+
 /* bottom navigation: Profile + three-item glass capsule + Settings */
 nav{position:fixed;inset:auto 0 0;display:flex;justify-content:center;align-items:flex-end;gap:var(--ng);direction:ltr;padding:0 12px calc(12px + max(env(safe-area-inset-bottom,0px),var(--tg-safe-area-inset-bottom,0px),var(--tg-content-safe-area-inset-bottom,0px)));z-index:5;pointer-events:none}
 nav>*{pointer-events:auto}
@@ -177,7 +228,7 @@ nav>*{pointer-events:auto}
 .cap button span{max-height:0;opacity:0;overflow:hidden;transition:max-height 200ms ease,opacity 200ms ease}
 .cap button[aria-current="page"]{flex-grow:1.7;color:var(--blue);background:color-mix(in srgb,var(--blue) 16%,var(--gl))}
 .cap button[aria-current="page"] span{max-height:18px;opacity:1}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important}}
+@media(prefers-reduced-motion:reduce){:root:not([data-motion=full]) *, :root:not([data-motion=full]) *::before, :root:not([data-motion=full]) *::after{transition-duration:.01ms!important;animation-duration:.01ms!important;scroll-behavior:auto!important}}\n:root[data-motion=reduce] *, :root[data-motion=reduce] *::before, :root[data-motion=reduce] *::after{transition-duration:.01ms!important;animation-duration:.01ms!important;scroll-behavior:auto!important}
 </style>
 </head>
 <body>
@@ -236,7 +287,45 @@ nav>*{pointer-events:auto}
 </section>
 <section data-v="activation" hidden><p class="ph">محتوای فعال‌سازی در مرحله بعد طراحی می‌شود.</p></section>
 <section data-v="guide" hidden><p class="ph">محتوای راهنما در مرحله بعد طراحی می‌شود.</p></section>
-<section data-v="settings" hidden><p class="ph">محتوای تنظیمات در مرحله بعد طراحی می‌شود.</p></section>
+<section data-v="settings" class="settings-page" hidden aria-labelledby="settings-title">
+ <header class="wallet-head">
+  <div class="wallet-head-copy">
+   <p class="wallet-eyebrow">شخصی‌سازی برنامه</p>
+   <h1 id="settings-title">تنظیمات</h1>
+   <p class="wallet-subtitle">ظاهر و رفتار رابط را مطابق ترجیحت تنظیم کن</p>
+  </div>
+ </header>
+ <section class="settings-section" aria-labelledby="settings-theme-title">
+  <h2 id="settings-theme-title">پوسته برنامه</h2>
+  <p class="settings-description">می‌توانی تم را با تلگرام و دستگاه هماهنگ کنی یا دستی انتخابش کنی.</p>
+  <div class="settings-group" id="settingsThemeOptions" role="group" aria-label="انتخاب پوسته">
+   <button class="settings-choice" type="button" data-setting-theme="system" aria-pressed="false"><span class="settings-choice-main">سیستم <svg class="i settings-choice-check" data-ic="check" viewBox="0 0 24 24" aria-hidden="true"></svg></span><small>هماهنگ با تلگرام/دستگاه</small></button>
+   <button class="settings-choice" type="button" data-setting-theme="light" aria-pressed="false"><span class="settings-choice-main">روشن <svg class="i settings-choice-check" data-ic="check" viewBox="0 0 24 24" aria-hidden="true"></svg></span><small>پس‌زمینه روشن</small></button>
+   <button class="settings-choice" type="button" data-setting-theme="dark" aria-pressed="false"><span class="settings-choice-main">تاریک <svg class="i settings-choice-check" data-ic="check" viewBox="0 0 24 24" aria-hidden="true"></svg></span><small>پس‌زمینه تیره</small></button>
+  </div>
+ </section>
+ <section class="settings-section" aria-labelledby="settings-motion-title">
+  <h2 id="settings-motion-title">حرکت و انیمیشن</h2>
+  <p class="settings-description">انیمیشن‌های غیرضروری را می‌توانی کاهش بدهی. حالت سیستم، ترجیح دسترس‌پذیری دستگاه را رعایت می‌کند.</p>
+  <div class="settings-group" id="settingsMotionOptions" role="group" aria-label="تنظیم حرکت و انیمیشن">
+   <button class="settings-choice" type="button" data-setting-motion="system" aria-pressed="false"><span class="settings-choice-main">طبق سیستم <svg class="i settings-choice-check" data-ic="check" viewBox="0 0 24 24" aria-hidden="true"></svg></span><small>پیشنهاد دستگاه</small></button>
+   <button class="settings-choice" type="button" data-setting-motion="reduce" aria-pressed="false"><span class="settings-choice-main">کاهش حرکت <svg class="i settings-choice-check" data-ic="check" viewBox="0 0 24 24" aria-hidden="true"></svg></span><small>انیمیشن کمتر</small></button>
+   <button class="settings-choice" type="button" data-setting-motion="full" aria-pressed="false"><span class="settings-choice-main">حرکت عادی <svg class="i settings-choice-check" data-ic="check" viewBox="0 0 24 24" aria-hidden="true"></svg></span><small>انیمیشن‌های رابط</small></button>
+  </div>
+ </section>
+ <section class="settings-section" aria-labelledby="settings-app-title">
+  <h2 id="settings-app-title">اطلاعات برنامه</h2>
+  <div class="settings-info-row"><span>زبان رابط</span><strong>فارسی</strong></div>
+  <div class="settings-info-row"><span>محل ذخیره ترجیحات</span><strong>همین دستگاه</strong></div>
+  <div class="settings-storage-note"><svg class="i" data-ic="shield-check" viewBox="0 0 24 24" aria-hidden="true"></svg><span>فقط انتخاب پوسته و حرکت در حافظه محلی مرورگر ذخیره می‌شود. اطلاعات ورود، توکن، موجودی و سوابق مالی در این بخش ذخیره نمی‌شوند.</span></div>
+ </section>
+ <section class="settings-section" aria-labelledby="settings-reset-title">
+  <h2 id="settings-reset-title">بازگردانی تنظیمات</h2>
+  <p class="settings-description">فقط پوسته و تنظیم حرکت به حالت پیش‌فرض برمی‌گردند؛ این کار اطلاعات حساب یا داده‌های کیف پول را حذف نمی‌کند.</p>
+  <button class="settings-reset" id="settingsReset" type="button">بازگردانی تنظیمات ظاهری</button>
+  <p class="settings-feedback" id="settingsFeedback" role="status" aria-live="polite">ترجیحات ظاهری فقط روی همین دستگاه ذخیره می‌شوند.</p>
+ </section>
+</section>
 
 <section data-v="wallet" class="wallet-page" hidden aria-labelledby="wallet-title">
  <header class="wallet-head">
@@ -271,6 +360,21 @@ nav>*{pointer-events:auto}
   </div>
  </section>
 
+ <section class="wallet-section topup-section" aria-labelledby="wallet-topup-title">
+  <div class="wallet-section-head"><h2 id="wallet-topup-title">افزودن موجودی</h2><span class="wallet-period-label">مبالغ پیشنهادی</span></div>
+  <p class="topup-intro">مبلغ موردنظرت را انتخاب کن. همه گزینه‌ها به تومان هستند.</p>
+  <div class="topup-grid" id="topupOptions" role="group" aria-label="انتخاب مبلغ شارژ کیف پول">
+   <button class="topup-option" type="button" data-topup-amount="50000" aria-pressed="false" aria-label="انتخاب پنجاه هزار تومان"><span class="topup-option-copy"><strong data-topup-value></strong><span>تومان</span></span><span class="topup-option-mark" aria-hidden="true"></span></button>
+   <button class="topup-option" type="button" data-topup-amount="100000" aria-pressed="false" aria-label="انتخاب صد هزار تومان"><span class="topup-option-copy"><strong data-topup-value></strong><span>تومان</span></span><span class="topup-option-mark" aria-hidden="true"></span></button>
+   <button class="topup-option" type="button" data-topup-amount="200000" aria-pressed="false" aria-label="انتخاب دویست هزار تومان"><span class="topup-option-copy"><strong data-topup-value></strong><span>تومان</span></span><span class="topup-option-mark" aria-hidden="true"></span></button>
+   <button class="topup-option" type="button" data-topup-amount="300000" aria-pressed="false" aria-label="انتخاب سیصد هزار تومان"><span class="topup-option-copy"><strong data-topup-value></strong><span>تومان</span></span><span class="topup-option-mark" aria-hidden="true"></span></button>
+   <button class="topup-option" type="button" data-topup-amount="400000" aria-pressed="false" aria-label="انتخاب چهارصد هزار تومان"><span class="topup-option-copy"><strong data-topup-value></strong><span>تومان</span></span><span class="topup-option-mark" aria-hidden="true"></span></button>
+   <button class="topup-option" type="button" data-topup-amount="500000" aria-pressed="false" aria-label="انتخاب پانصد هزار تومان"><span class="topup-option-copy"><strong data-topup-value></strong><span>تومان</span></span><span class="topup-option-mark" aria-hidden="true"></span></button>
+  </div>
+  <div class="topup-selected"><span>مبلغ انتخاب‌شده</span><strong id="topupSelectedAmount">انتخاب نشده</strong></div>
+  <button class="topup-continue" id="topupContinue" type="button" disabled>ادامه برای پرداخت</button>
+  <p class="topup-feedback" id="topupFeedback" role="status" aria-live="polite">درگاه پرداخت هنوز متصل نیست؛ انتخاب مبلغ به‌تنهایی هیچ پرداخت یا افزایش موجودی انجام نمی‌دهد.</p>
+ </section>
  <section class="wallet-section" aria-labelledby="wallet-summary-title">
   <div class="wallet-section-head"><h2 id="wallet-summary-title">گزارش دوره‌ای</h2><span class="wallet-period-label">پس از اتصال سرور</span></div>
   <div class="wallet-summary">

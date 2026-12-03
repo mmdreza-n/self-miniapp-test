@@ -678,7 +678,7 @@ function render() {
     if (button.dataset.r === navRoute) button.setAttribute('aria-current', 'page');
     else button.removeAttribute('aria-current');
   });
-  $('main>section').forEach(section => {
+  $$('main>section').forEach(section => {
     const active = section.dataset.v === state.route;
     section.hidden = !active;
     if (!active) section.classList.remove('wallet-enter');
@@ -737,10 +737,10 @@ $$('[aria-controls]').forEach(button => {
 
 
 function syncSettingsControls() {
-  $('[data-setting-theme]').forEach(button => {
+  $$('[data-setting-theme]').forEach(button => {
     button.setAttribute('aria-pressed', String(button.dataset.settingTheme === state.preferences.theme));
   });
-  $('[data-setting-motion]').forEach(button => {
+  $$('[data-setting-motion]').forEach(button => {
     button.setAttribute('aria-pressed', String(button.dataset.settingMotion === state.preferences.motion));
   });
 }
@@ -774,10 +774,10 @@ function updatePreference(key, value) {
   persistPreferences();
 }
 
-$('[data-setting-theme]').forEach(button => {
+$$('[data-setting-theme]').forEach(button => {
   button.addEventListener('click', () => updatePreference('theme', button.dataset.settingTheme));
 });
-$('[data-setting-motion]').forEach(button => {
+$$('[data-setting-motion]').forEach(button => {
   button.addEventListener('click', () => updatePreference('motion', button.dataset.settingMotion));
 });
 
@@ -798,14 +798,14 @@ $('#settingsReset').addEventListener('click', () => {
 const TOPUP_AMOUNTS = [50000,100000,200000,300000,400000,500000];
 const formatToman = amount => new Intl.NumberFormat('fa-IR').format(amount);
 
-$('[data-topup-amount]').forEach(button => {
+$$('[data-topup-amount]').forEach(button => {
   const amount = Number(button.dataset.topupAmount);
   const value = button.querySelector('[data-topup-value]');
   if (value && TOPUP_AMOUNTS.includes(amount)) value.textContent = formatToman(amount);
   button.addEventListener('click', () => {
     if (!Number.isSafeInteger(amount) || !TOPUP_AMOUNTS.includes(amount)) return;
     state.topupAmount = amount;
-    $('[data-topup-amount]').forEach(option => {
+    $$('[data-topup-amount]').forEach(option => {
       option.setAttribute('aria-pressed', String(option === button));
     });
     setText('#topupSelectedAmount', formatToman(amount) + ' تومان');

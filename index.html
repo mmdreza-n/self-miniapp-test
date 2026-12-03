@@ -66,6 +66,41 @@ h2{font-size:16px;font-weight:600;padding:16px 16px 4px}
 .more{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;padding:10px 16px;color:var(--tx2);font-weight:500;border-top:1px solid var(--bd)}
 .note{padding:4px 16px 18px;color:var(--mut);font-size:13px}
 
+
+.profile-photo-trigger{display:block;cursor:pointer;background:transparent;transition:transform 180ms ease,box-shadow 180ms ease}
+.profile-photo-trigger:active{transform:scale(.97)}
+.profile-photo-image{width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit}
+.profile-photo-fallback{display:block}
+.profile-photo-image:not([hidden])+.profile-photo-fallback{display:none}
+/* Profile photo viewer: native dialog manages focus and Escape handling. */
+.photo-dialog{width:min(92vw,420px);max-width:420px;max-height:min(86dvh,720px);margin:auto;padding:0;border:1px solid var(--gb);border-radius:24px;color:var(--tx);background:var(--sf);box-shadow:0 24px 80px rgba(0,0,0,.24);overflow:hidden}
+.photo-dialog[open]{animation:photo-dialog-in 180ms ease-out both}
+.photo-dialog::backdrop{background:rgba(5,10,18,.58);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.photo-dialog-inner{padding:16px}
+.photo-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.photo-dialog-head h2{padding:0;font-size:16px}
+.photo-dialog-head p{margin-top:3px;color:var(--mut);font-size:11px}
+.photo-dialog-close,.photo-nav{display:grid;place-items:center;flex:none;border:1px solid var(--bd);background:var(--bg);color:var(--tx2);border-radius:50%;transition:background 160ms ease,transform 160ms ease,opacity 160ms ease}
+.photo-dialog-close{width:38px;height:38px}
+.photo-dialog-close:active,.photo-nav:active{transform:scale(.94)}
+.photo-viewer{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:1/1;max-height:58dvh;overflow:hidden;border:1px solid var(--bd);border-radius:18px;background:color-mix(in srgb,var(--bg) 78%,var(--sf));touch-action:pan-y;user-select:none}
+.photo-viewer-image{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity 180ms ease}
+.photo-viewer-image:not([hidden]){opacity:1}
+.photo-empty{display:flex;flex-direction:column;align-items:center;gap:10px;padding:24px;color:var(--mut);text-align:center;font-size:12px}
+.photo-empty .i{width:56px;height:56px;stroke-width:1.2}
+.photo-nav{position:absolute;z-index:2;top:50%;width:40px;height:40px;transform:translateY(-50%);background:rgba(20,25,34,.72);border-color:rgba(255,255,255,.2);color:#fff}
+.photo-nav:active{transform:translateY(-50%) scale(.94)}
+.photo-nav[hidden]{display:none}
+.photo-prev{inset-inline-start:10px}
+.photo-next{inset-inline-end:10px}
+.photo-nav:disabled{opacity:.35;cursor:default}
+.photo-dialog-foot{padding:12px 3px 2px;text-align:center}
+#photoCounter{display:block;font-size:12px;font-weight:600;color:var(--tx2);font-variant-numeric:tabular-nums}
+.photo-dialog-foot p{margin-top:5px;color:var(--mut);font-size:11px;line-height:1.8}
+@keyframes photo-dialog-in{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.photo-dialog[open]{animation:none}.profile-photo-trigger,.photo-dialog-close,.photo-nav,.photo-viewer-image{transition:none!important}}
+
+
 :root{--wallet-accent:#315FAD;--wallet-accent-soft:#EAF1FC;--wallet-hero-a:#1D3558;--wallet-hero-b:#315F91;--wallet-hero-c:#3B78A8;--wallet-hero-text:#FFFFFF;--wallet-note:#F1F5FC;--wallet-note-border:#D8E3F4}
 :root[data-theme=dark]{--wallet-accent:#9CBFFF;--wallet-accent-soft:#1D2D45;--wallet-hero-a:#15263F;--wallet-hero-b:#1D3A5C;--wallet-hero-c:#285276;--wallet-hero-text:#F7FAFF;--wallet-note:#182334;--wallet-note-border:rgba(255,255,255,.12)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--wallet-accent:#9CBFFF;--wallet-accent-soft:#1D2D45;--wallet-hero-a:#15263F;--wallet-hero-b:#1D3A5C;--wallet-hero-c:#285276;--wallet-hero-text:#F7FAFF;--wallet-note:#182334;--wallet-note-border:rgba(255,255,255,.12)}}
@@ -157,7 +192,12 @@ nav>*{pointer-events:auto}
 <main id="app" data-service="unknown" data-conn="unknown">
 <section data-v="profile">
  <header class="id">
-  <div class="ring"><div class="av"><svg class="i" data-ic="user" viewBox="0 0 24 24" aria-hidden="true"></svg></div></div>
+  <button class="ring profile-photo-trigger" id="profilePhotoTrigger" type="button" aria-label="نمایش عکس پروفایل" aria-haspopup="dialog">
+   <span class="av">
+    <img class="profile-photo-image" id="profilePhotoHeaderImage" alt="عکس پروفایل کاربر" hidden>
+    <svg class="i profile-photo-fallback" id="profilePhotoHeaderFallback" data-ic="user" viewBox="0 0 24 24" aria-hidden="true"></svg>
+   </span>
+  </button>
   <h1 id="nm"></h1>
   <div class="un" id="un" dir="ltr"></div>
   <span class="prem" id="prem"><svg class="i" data-ic="star" viewBox="0 0 24 24" aria-hidden="true"></svg>پریمیوم</span>
@@ -253,12 +293,28 @@ nav>*{pointer-events:auto}
 </section>
 </main>
 
+<dialog class="photo-dialog" id="profilePhotoDialog" aria-labelledby="profilePhotoDialogTitle" aria-describedby="photoGalleryHint" dir="rtl">
+ <div class="photo-dialog-inner">
+  <header class="photo-dialog-head">
+   <div><h2 id="profilePhotoDialogTitle">عکس‌های پروفایل</h2><p>برای جابه‌جایی، از فلش‌ها یا کشیدن عکس استفاده کن</p></div>
+   <button class="photo-dialog-close" id="profilePhotoClose" type="button" aria-label="بستن نمایش عکس"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  </header>
+  <div class="photo-viewer" id="photoViewerSurface">
+   <button class="photo-nav photo-prev" id="photoPrevious" type="button" aria-label="عکس قبلی" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+   <img class="photo-viewer-image" id="profilePhotoLarge" alt="عکس پروفایل انتخاب‌شده" hidden>
+   <div class="photo-empty" id="photoEmpty"><svg class="i" data-ic="user" viewBox="0 0 24 24" aria-hidden="true"></svg><span id="photoEmptyText">عکس پروفایل در دسترس نیست</span></div>
+   <button class="photo-nav photo-next" id="photoNext" type="button" aria-label="عکس بعدی" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+  </div>
+  <footer class="photo-dialog-foot"><span id="photoCounter" aria-live="polite">بدون عکس پروفایل</span><p id="photoGalleryHint">اگر تلگرام عکسی در اختیار Mini App قرار ندهد، تصویر پیش‌فرض نمایش داده می‌شود.</p></footer>
+ </div>
+</dialog>
+
 <nav aria-label="ناوبری اصلی">
- <button class="circ gl" type="button" data-r="profile" aria-label="پروفایل"><span class="av"><svg class="i" data-ic="user" viewBox="0 0 24 24" aria-hidden="true"></svg></span></button>
+ <button class="circ gl" type="button" data-r="profile" aria-label="پروفایل"><span class="av"><img class="profile-photo-image" id="profilePhotoNavImage" alt="" hidden><svg class="i profile-photo-fallback" id="profilePhotoNavFallback" data-ic="user" viewBox="0 0 24 24" aria-hidden="true"></svg></span></button>
  <div class="cap gl" id="cap">
-  <button type="button" data-r="activation" aria-label="فعال‌سازی">
-   <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9"/><path d="M7.1 5.8a8 8 0 1 0 9.8 0"/></svg>
-   <span>فعال‌سازی</span>
+  <button type="button" data-r="activation" aria-label="مدیریت سلف">
+   <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="3"/><path d="M12 3v4M8 12h.01M16 12h.01M9 16h6M2 12h2M20 12h2"/></svg>
+   <span>مدیریت سلف</span>
   </button>
   <button type="button" data-r="guide" aria-label="راهنما">
    <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v14"/><path d="M3 5.5c2.8-1 6-.4 9 1.7 3-2.1 6.2-2.7 9-1.7V19c-2.8-1-6-.4-9 1.7-3-2.1-6.2-2.7-9-1.7z"/></svg>
@@ -327,27 +383,155 @@ const DEMO_PROFILE = DEMO_ENABLED ? {
   profileId:'demo_001', telegramId:'100000001', language:'fa', accountType:'آزمایشی'
 } : null;
 
+const app = $('#app');
+const telegram = window.Telegram?.WebApp ?? null;
+
+/* initDataUnsafe is used for visible profile labels only, never for authorization. */
+const rawTelegramUser = telegram?.initDataUnsafe?.user ?? null;
+const telegramUser = rawTelegramUser && typeof rawTelegramUser.id === 'number' && Number.isSafeInteger(rawTelegramUser.id)
+  ? rawTelegramUser
+  : null;
+
+const cleanProfileText = (value, maxLength = 120) =>
+  typeof value === 'string' ? value.trim().slice(0, maxLength) : '';
+
+function safeTelegramPhotoUrl(value) {
+  if (typeof value !== 'string' || value.length > 2048) return null;
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === 'https:' ? parsed.href : null;
+  } catch (error) {
+    return null;
+  }
+}
+
+const telegramProfile = telegramUser ? {
+  name: [cleanProfileText(telegramUser.first_name, 64), cleanProfileText(telegramUser.last_name, 64)].filter(Boolean).join(' ') || 'نام پروفایل در دسترس نیست',
+  user: cleanProfileText(telegramUser.username, 64) ? '@' + cleanProfileText(telegramUser.username, 64).replace(/^@/, '') : '',
+  profileId: null,
+  joined: null,
+  telegramId: String(telegramUser.id),
+  language: cleanProfileText(telegramUser.language_code, 24) || '—',
+  accountType: telegramUser.is_premium === true ? 'پریمیوم' : 'عادی',
+  premium: telegramUser.is_premium === true,
+  photoUrl: safeTelegramPhotoUrl(telegramUser.photo_url)
+} : null;
+
+const currentProfile = telegramProfile ?? (DEMO_PROFILE ? {
+  ...DEMO_PROFILE,
+  premium: true,
+  photoUrl: null
+} : null);
+
 const state = {
   route:'profile',
   service:DEMO_ENABLED ? 'active' : 'unknown',
   connection:DEMO_ENABLED ? 'connected' : 'unknown',
-  premium:DEMO_ENABLED
+  premium:currentProfile?.premium === true
 };
-const app = $('#app');
-const telegram = window.Telegram?.WebApp ?? null;
 
 if (DEMO_ENABLED) $('#previewToolbar').hidden = false;
 
 const formatJalali = (options, date) => new Intl.DateTimeFormat('fa-IR-u-ca-persian', options).format(date);
 const setText = (selector, value) => { const element = $(selector); if (element) element.textContent = value ?? '—'; };
 
-setText('#nm', DEMO_PROFILE?.name ?? 'اطلاعات پروفایل در دسترس نیست');
-setText('#un', DEMO_PROFILE?.user ?? '');
-setText('#profileId', DEMO_PROFILE?.profileId ?? '—');
-setText('#jd', DEMO_PROFILE?.joined ? formatJalali({dateStyle:'long'}, DEMO_PROFILE.joined) : '—');
-setText('#accountType', DEMO_PROFILE?.accountType ?? '—');
-setText('#telegramId', DEMO_PROFILE?.telegramId ?? '—');
-setText('#telegramLang', DEMO_PROFILE?.language ?? '—');
+setText('#nm', currentProfile?.name ?? 'اطلاعات پروفایل در دسترس نیست');
+setText('#un', currentProfile?.user ?? '');
+setText('#profileId', currentProfile?.profileId ?? '—');
+setText('#jd', currentProfile?.joined ? formatJalali({dateStyle:'long'}, currentProfile.joined) : '—');
+setText('#accountType', currentProfile?.accountType ?? '—');
+setText('#telegramId', currentProfile?.telegramId ?? '—');
+setText('#telegramLang', currentProfile?.language ?? '—');
+
+/* Current profile photo is shown first; older photos require a validated backend endpoint. */
+const profilePhotos = currentProfile?.photoUrl ? [{url:currentProfile.photoUrl, label:'عکس اصلی'}] : [];
+let activePhotoIndex = 0;
+
+function applyAvatarImage(image, fallback, url, altText) {
+  if (!image || !fallback) return;
+  image.hidden = true;
+  fallback.hidden = false;
+  image.onload = () => { image.hidden = false; fallback.hidden = true; };
+  image.onerror = () => {
+    image.removeAttribute('src');
+    image.hidden = true;
+    fallback.hidden = false;
+  };
+  image.alt = altText;
+  if (!url) {
+    image.removeAttribute('src');
+    return;
+  }
+  image.referrerPolicy = 'no-referrer';
+  image.src = url;
+}
+
+applyAvatarImage($('#profilePhotoHeaderImage'), $('#profilePhotoHeaderFallback'), currentProfile?.photoUrl ?? null, 'عکس پروفایل کاربر');
+applyAvatarImage($('#profilePhotoNavImage'), $('#profilePhotoNavFallback'), currentProfile?.photoUrl ?? null, '');
+
+const photoDialog = $('#profilePhotoDialog');
+const photoViewerSurface = $('#photoViewerSurface');
+const photoViewerImage = $('#profilePhotoLarge');
+const photoEmpty = $('#photoEmpty');
+const photoPrevious = $('#photoPrevious');
+const photoNext = $('#photoNext');
+
+function renderProfilePhoto() {
+  const photo = profilePhotos[activePhotoIndex] ?? null;
+  applyAvatarImage(photoViewerImage, photoEmpty, photo?.url ?? null, 'عکس پروفایل انتخاب‌شده');
+  const hasMultiple = profilePhotos.length > 1;
+  photoPrevious.hidden = !hasMultiple;
+  photoNext.hidden = !hasMultiple;
+  setText('#photoCounter', photo ? (activePhotoIndex + 1) + ' از ' + profilePhotos.length : 'بدون عکس پروفایل');
+  setText('#photoEmptyText', currentProfile ? 'عکس پروفایل در دسترس نیست' : 'اطلاعات کاربر از تلگرام دریافت نشد');
+  setText('#photoGalleryHint', photo
+    ? 'در حال حاضر عکس اصلی در دسترس است. برای دریافت عکس‌های قبلی، اتصال امن به سرور و Bot API لازم است.'
+    : 'اگر تلگرام عکسی در اختیار Mini App قرار ندهد، آیکون پیش‌فرض نمایش داده می‌شود.');
+}
+
+function showProfilePhotoDialog() {
+  renderProfilePhoto();
+  if (typeof photoDialog.showModal === 'function') photoDialog.showModal();
+  else photoDialog.setAttribute('open', '');
+}
+
+function moveProfilePhoto(direction) {
+  if (profilePhotos.length < 2) return;
+  activePhotoIndex = (activePhotoIndex + direction + profilePhotos.length) % profilePhotos.length;
+  renderProfilePhoto();
+}
+
+$('#profilePhotoTrigger').addEventListener('click', showProfilePhotoDialog);
+$('#profilePhotoClose').addEventListener('click', () => {
+  if (typeof photoDialog.close === 'function') photoDialog.close();
+  else photoDialog.removeAttribute('open');
+});
+photoPrevious.addEventListener('click', () => moveProfilePhoto(-1));
+photoNext.addEventListener('click', () => moveProfilePhoto(1));
+photoDialog.addEventListener('click', event => {
+  if (event.target === photoDialog && typeof photoDialog.close === 'function') photoDialog.close();
+});
+photoDialog.addEventListener('keydown', event => {
+  if (event.key === 'ArrowLeft') { event.preventDefault(); moveProfilePhoto(1); }
+  if (event.key === 'ArrowRight') { event.preventDefault(); moveProfilePhoto(-1); }
+});
+
+let photoSwipeStart = null;
+photoViewerSurface.addEventListener('pointerdown', event => {
+  if (event.pointerType === 'mouse' && event.button !== 0) return;
+  photoSwipeStart = {x:event.clientX, y:event.clientY};
+});
+photoViewerSurface.addEventListener('pointerup', event => {
+  if (!photoSwipeStart) return;
+  const deltaX = event.clientX - photoSwipeStart.x;
+  const deltaY = event.clientY - photoSwipeStart.y;
+  photoSwipeStart = null;
+  if (Math.abs(deltaX) > 48 && Math.abs(deltaX) > Math.abs(deltaY) * 1.25) {
+    moveProfilePhoto(deltaX < 0 ? 1 : -1);
+  }
+});
+photoViewerSurface.addEventListener('pointercancel', () => { photoSwipeStart = null; });
+
 if (!DEMO_ENABLED) $('#prem').hidden = true;
 
 function syncTelegramBackButton() {

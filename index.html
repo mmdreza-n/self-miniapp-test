@@ -443,7 +443,27 @@ const APP_CONFIG = Object.freeze({
 });
 const DEMO_ENABLED = APP_CONFIG.environment === 'development' && APP_CONFIG.allowDemo === true;
 const $ = selector => document.querySelector(selector);
-const $$ = selector => [...document.querySelectorAll(selector)];
+const $ = selector => [...document.querySelectorAll(selector)];
+const PREFERENCES_STORAGE_KEY = 'selfminiapp.preferences.v1';
+const DEFAULT_PREFERENCES = Object.freeze({theme:'system', motion:'system'});
+const VALID_THEMES = new Set(['system','light','dark']);
+const VALID_MOTION = new Set(['system','reduce','full']);
+
+function loadPreferences() {
+  try {
+    const raw = window.localStorage.getItem(PREFERENCES_STORAGE_KEY);
+    if (!raw) return {...DEFAULT_PREFERENCES};
+    const stored = JSON.parse(raw);
+    return {
+      theme: VALID_THEMES.has(stored?.theme) ? stored.theme : DEFAULT_PREFERENCES.theme,
+      motion: VALID_MOTION.has(stored?.motion) ? stored.motion : DEFAULT_PREFERENCES.motion
+    };
+  } catch (error) {
+    // Storage can be unavailable in private or restricted webviews; defaults remain usable.
+    return {...DEFAULT_PREFERENCES};
+  }
+}
+
 
 const ICONS = {
   user:'<circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.8-3.8 3.6-5.6 7-5.6s6.2 1.8 7 5.6"/>',
@@ -531,7 +551,9 @@ const state = {
   route:'profile',
   service:DEMO_ENABLED ? 'active' : 'unknown',
   connection:DEMO_ENABLED ? 'connected' : 'unknown',
-  premium:currentProfile?.premium === true
+  premium:currentProfile?.premium === true,
+  preferences:loadPreferences(),
+  topupAmount:null
 };
 
 if (DEMO_ENABLED) $('#previewToolbar').hidden = false;
@@ -656,7 +678,11 @@ function render() {
     if (button.dataset.r === navRoute) button.setAttribute('aria-current', 'page');
     else button.removeAttribute('aria-current');
   });
-  $$('main>section').forEach(section => { section.hidden = section.dataset.v !== state.route; });
+  $('main>section').forEach(section => {
+    const active = section.dataset.v === state.route;
+    section.hidden = !active;
+    if (!active) section.classList.remove('wallet-enter');
+  });
 
   const service = SERVICE_VIEW[state.service] ?? SERVICE_VIEW.unknown;
   setText('#st', service[0]);
@@ -671,12 +697,26 @@ function render() {
   syncTelegramBackButton();
 }
 
+function shouldReduceMotion() {
+  if (state.preferences.motion === 'reduce') return true;
+  if (state.preferences.motion === 'full') return false;
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
 function navigate(route) {
   const allowedRoutes = new Set(['profile','activation','guide','settings','wallet']);
-  if (!allowedRoutes.has(route)) return;
+  if (!allowedRoutes.has(route) || route === state.route) return;
   state.route = route;
   render();
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) window.scrollTo(0, 0);
+
+  const activeSection = document.querySelector('main>section[data-v="' + route + '"]');
+  if (activeSection && route === 'wallet' && !shouldReduceMotion()) {
+    activeSection.classList.remove('wallet-enter');
+    void activeSection.offsetWidth;
+    activeSection.classList.add('wallet-enter');
+  }
+
+  if (shouldReduceMotion()) window.scrollTo(0, 0);
   else window.scrollTo({top:0, behavior:'smooth'});
 }
 
@@ -693,6 +733,90 @@ $$('[aria-controls]').forEach(button => {
     panel.classList.toggle('open', expanded);
     panel.inert = !expanded;
   });
+});
+
+
+function syncSettingsControls() {
+  $('[data-setting-theme]').forEach(button => {
+    button.setAttribute('aria-pressed', String(button.dataset.settingTheme === state.preferences.theme));
+  });
+  $('[data-setting-motion]').forEach(button => {
+    button.setAttribute('aria-pressed', String(button.dataset.settingMotion === state.preferences.motion));
+  });
+}
+
+function applyMotionPreference() {
+  const root = document.documentElement;
+  if (state.preferences.motion === 'system') root.removeAttribute('data-motion');
+  else root.dataset.motion = state.preferences.motion;
+}
+
+function applyUserPreferences() {
+  applyMotionPreference();
+  applyTelegramTheme();
+  syncSettingsControls();
+}
+
+function persistPreferences() {
+  try {
+    window.localStorage.setItem(PREFERENCES_STORAGE_KEY, JSON.stringify(state.preferences));
+    setText('#settingsFeedback', 'تنظیمات ظاهری روی همین دستگاه ذخیره شد.');
+  } catch (error) {
+    setText('#settingsFeedback', 'تنظیم در این نشست اعمال شد، اما ذخیره دائمی مرورگر در دسترس نیست.');
+  }
+}
+
+function updatePreference(key, value) {
+  if (key === 'theme' && !VALID_THEMES.has(value)) return;
+  if (key === 'motion' && !VALID_MOTION.has(value)) return;
+  state.preferences[key] = value;
+  applyUserPreferences();
+  persistPreferences();
+}
+
+$('[data-setting-theme]').forEach(button => {
+  button.addEventListener('click', () => updatePreference('theme', button.dataset.settingTheme));
+});
+$('[data-setting-motion]').forEach(button => {
+  button.addEventListener('click', () => updatePreference('motion', button.dataset.settingMotion));
+});
+
+$('#settingsReset').addEventListener('click', () => {
+  const accepted = window.confirm('پوسته و تنظیم حرکت به حالت پیش‌فرض برگردند؟ اطلاعات حساب و کیف پول تغییر نمی‌کنند.');
+  if (!accepted) return;
+  state.preferences = {...DEFAULT_PREFERENCES};
+  applyUserPreferences();
+  try {
+    window.localStorage.removeItem(PREFERENCES_STORAGE_KEY);
+    setText('#settingsFeedback', 'تنظیمات ظاهری به حالت پیش‌فرض برگشت.');
+  } catch (error) {
+    setText('#settingsFeedback', 'تنظیمات در این نشست به حالت پیش‌فرض برگشت، اما پاک‌سازی حافظه محلی ممکن نبود.');
+  }
+});
+
+// Render only fixed, source-defined top-up values; never trust a client value as a payable amount.
+const TOPUP_AMOUNTS = [50000,100000,200000,300000,400000,500000];
+const formatToman = amount => new Intl.NumberFormat('fa-IR').format(amount);
+
+$('[data-topup-amount]').forEach(button => {
+  const amount = Number(button.dataset.topupAmount);
+  const value = button.querySelector('[data-topup-value]');
+  if (value && TOPUP_AMOUNTS.includes(amount)) value.textContent = formatToman(amount);
+  button.addEventListener('click', () => {
+    if (!Number.isSafeInteger(amount) || !TOPUP_AMOUNTS.includes(amount)) return;
+    state.topupAmount = amount;
+    $('[data-topup-amount]').forEach(option => {
+      option.setAttribute('aria-pressed', String(option === button));
+    });
+    setText('#topupSelectedAmount', formatToman(amount) + ' تومان');
+    $('#topupContinue').disabled = false;
+    setText('#topupFeedback', 'مبلغ انتخاب شد. این مرحله فقط انتخاب رابط کاربری است و هنوز پرداختی انجام نشده است.');
+  });
+});
+
+$('#topupContinue').addEventListener('click', () => {
+  if (!TOPUP_AMOUNTS.includes(state.topupAmount)) return;
+  setText('#topupFeedback', 'درگاه پرداخت امن در این نسخه راه‌اندازی نشده است؛ هیچ مبلغی دریافت یا به کیف پول اضافه نشد. برای فعال‌سازی، API احراز هویت‌شده و تأیید نهایی پرداخت در سرور لازم است.');
 });
 
 if (DEMO_ENABLED) {
@@ -728,17 +852,31 @@ function applyTelegramInsets() {
 }
 
 function applyTelegramTheme() {
-  if (!telegram) return;
   const root = document.documentElement;
-  if (telegram.colorScheme === 'dark' || telegram.colorScheme === 'light') root.dataset.theme = telegram.colorScheme;
+  const selectedTheme = state.preferences.theme;
+
+  // A manual selection wins over Telegram; System follows Telegram or the OS color scheme.
+  if (selectedTheme === 'light' || selectedTheme === 'dark') {
+    root.dataset.theme = selectedTheme;
+    ['--bg','--sf','--tx','--mut'].forEach(token => root.style.removeProperty(token));
+    return;
+  }
+
+  if (telegram && (telegram.colorScheme === 'dark' || telegram.colorScheme === 'light')) root.dataset.theme = telegram.colorScheme;
   else delete root.dataset.theme;
-  const params = telegram.themeParams ?? {};
+
+  const params = telegram?.themeParams ?? {};
   const allowed = [['--bg','bg_color'],['--sf','secondary_bg_color'],['--tx','text_color'],['--mut','hint_color']];
   allowed.forEach(([token, key]) => {
     const value = params[key];
     if (typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value)) root.style.setProperty(token, value);
+    else root.style.removeProperty(token);
   });
 }
+
+applyMotionPreference();
+applyTelegramTheme();
+syncSettingsControls();
 
 try {
   if (telegram) {

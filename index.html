@@ -98,12 +98,13 @@ h2{font-size:16px;font-weight:600;padding:16px 16px 4px}
 #photoCounter{display:block;font-size:12px;font-weight:600;color:var(--tx2);font-variant-numeric:tabular-nums}
 .photo-dialog-foot p{margin-top:5px;color:var(--mut);font-size:11px;line-height:1.8}
 @keyframes photo-dialog-in{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
-@media(prefers-reduced-motion:reduce){:root:not([data-motion=full]) .photo-dialog[open]{animation:none}:root:not([data-motion=full]) .profile-photo-trigger,:root:not([data-motion=full]) .photo-dialog-close,:root:not([data-motion=full]) .photo-nav,:root:not([data-motion=full]) .photo-viewer-image{transition:none!important}}\n:root[data-motion=reduce] .photo-dialog[open]{animation:none}:root[data-motion=reduce] .profile-photo-trigger,:root[data-motion=reduce] .photo-dialog-close,:root[data-motion=reduce] .photo-nav,:root[data-motion=reduce] .photo-viewer-image{transition:none!important}
+@media(prefers-reduced-motion:reduce){:root:not([data-motion=full]) .photo-dialog[open]{animation:none}:root:not([data-motion=full]) .profile-photo-trigger,:root:not([data-motion=full]) .photo-dialog-close,:root:not([data-motion=full]) .photo-nav,:root:not([data-motion=full]) .photo-viewer-image{transition:none!important}}
+:root[data-motion=reduce] .photo-dialog[open]{animation:none}:root[data-motion=reduce] .profile-photo-trigger,:root[data-motion=reduce] .photo-dialog-close,:root[data-motion=reduce] .photo-nav,:root[data-motion=reduce] .photo-viewer-image{transition:none!important}
 
 
-:root{--wallet-accent:#315FAD;--wallet-accent-soft:#EAF1FC;--wallet-hero-a:#1D3558;--wallet-hero-b:#315F91;--wallet-hero-c:#3B78A8;--wallet-hero-text:#FFFFFF;--wallet-note:#F1F5FC;--wallet-note-border:#D8E3F4}
-:root[data-theme=dark]{--wallet-accent:#9CBFFF;--wallet-accent-soft:#1D2D45;--wallet-hero-a:#15263F;--wallet-hero-b:#1D3A5C;--wallet-hero-c:#285276;--wallet-hero-text:#F7FAFF;--wallet-note:#182334;--wallet-note-border:rgba(255,255,255,.12)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--wallet-accent:#9CBFFF;--wallet-accent-soft:#1D2D45;--wallet-hero-a:#15263F;--wallet-hero-b:#1D3A5C;--wallet-hero-c:#285276;--wallet-hero-text:#F7FAFF;--wallet-note:#182334;--wallet-note-border:rgba(255,255,255,.12)}}
+:root{--wallet-accent:#315FAD;--wallet-button-text:#FFFFFF;--wallet-mark-dot:#FFFFFF;--wallet-accent-soft:#EAF1FC;--wallet-hero-a:#1D3558;--wallet-hero-b:#315F91;--wallet-hero-c:#3B78A8;--wallet-hero-text:#FFFFFF;--wallet-note:#F1F5FC;--wallet-note-border:#D8E3F4}
+:root[data-theme=dark]{--wallet-accent:#9CBFFF;--wallet-button-text:#10141B;--wallet-mark-dot:#10141B;--wallet-accent-soft:#1D2D45;--wallet-hero-a:#15263F;--wallet-hero-b:#1D3A5C;--wallet-hero-c:#285276;--wallet-hero-text:#F7FAFF;--wallet-note:#182334;--wallet-note-border:rgba(255,255,255,.12)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--wallet-accent:#9CBFFF;--wallet-button-text:#10141B;--wallet-mark-dot:#10141B;--wallet-accent-soft:#1D2D45;--wallet-hero-a:#15263F;--wallet-hero-b:#1D3A5C;--wallet-hero-c:#285276;--wallet-hero-text:#F7FAFF;--wallet-note:#182334;--wallet-note-border:rgba(255,255,255,.12)}}
 .wallet-page{padding-top:4px}
 .wallet-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:2px 0 18px}
 .wallet-head-copy{min-width:0}
@@ -196,12 +197,12 @@ h2{font-size:16px;font-weight:600;padding:16px 16px 4px}
 .topup-option span{font-size:10px;color:var(--mut)}
 .topup-option-mark{width:18px;height:18px;border:1.5px solid var(--mut);border-radius:50%;display:grid;place-items:center;flex:none}
 .topup-option[aria-pressed=true] .topup-option-mark{border-color:var(--wallet-accent);background:var(--wallet-accent)}
-.topup-option-mark:after{content:"";width:6px;height:6px;border-radius:50%;background:#fff;opacity:0}
+.topup-option-mark:after{content:"";width:6px;height:6px;border-radius:50%;background:var(--wallet-mark-dot);opacity:0}
 .topup-option[aria-pressed=true] .topup-option-mark:after{opacity:1}
 .topup-selected{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 12px 12px;padding:11px 12px;border:1px solid var(--bd);border-radius:13px;background:var(--bg)}
 .topup-selected span{font-size:11px;color:var(--mut)}
 .topup-selected strong{font-size:14px;font-weight:700;color:var(--tx);font-variant-numeric:tabular-nums}
-.topup-continue{display:block;width:calc(100% - 24px);min-height:48px;margin:0 12px 10px;padding:11px 14px;border-radius:14px;background:var(--wallet-accent);color:#fff;font-size:13px;font-weight:700;transition:opacity 160ms ease,transform 120ms ease}
+.topup-continue{display:block;width:calc(100% - 24px);min-height:48px;margin:0 12px 10px;padding:11px 14px;border-radius:14px;background:var(--wallet-accent);color:var(--wallet-button-text);font-size:13px;font-weight:700;transition:opacity 160ms ease,transform 120ms ease}
 .topup-continue:active:not(:disabled){transform:scale(.99)}
 .topup-continue:disabled{opacity:.42;cursor:not-allowed}
 .topup-feedback{min-height:34px;padding:0 14px 14px;color:var(--mut);font-size:10.5px;line-height:1.8}
@@ -228,7 +229,8 @@ nav>*{pointer-events:auto}
 .cap button span{max-height:0;opacity:0;overflow:hidden;transition:max-height 200ms ease,opacity 200ms ease}
 .cap button[aria-current="page"]{flex-grow:1.7;color:var(--blue);background:color-mix(in srgb,var(--blue) 16%,var(--gl))}
 .cap button[aria-current="page"] span{max-height:18px;opacity:1}
-@media(prefers-reduced-motion:reduce){:root:not([data-motion=full]) *, :root:not([data-motion=full]) *::before, :root:not([data-motion=full]) *::after{transition-duration:.01ms!important;animation-duration:.01ms!important;scroll-behavior:auto!important}}\n:root[data-motion=reduce] *, :root[data-motion=reduce] *::before, :root[data-motion=reduce] *::after{transition-duration:.01ms!important;animation-duration:.01ms!important;scroll-behavior:auto!important}
+@media(prefers-reduced-motion:reduce){:root:not([data-motion=full]) *, :root:not([data-motion=full]) *::before, :root:not([data-motion=full]) *::after{transition-duration:.01ms!important;animation-duration:.01ms!important;scroll-behavior:auto!important}}
+:root[data-motion=reduce] *, :root[data-motion=reduce] *::before, :root[data-motion=reduce] *::after{transition-duration:.01ms!important;animation-duration:.01ms!important;scroll-behavior:auto!important}
 </style>
 </head>
 <body>
